@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>身體自覺五星術</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&family=Fredoka:wght@400;500;600&display=swap');
+
+:root {
+  --gold:#c9a84c; --gold-light:#e8c97a;
+  --deep:#0d0d1a; --deep2:#141428;
+  --panel:#1a1a30; --panel2:#20203a;
+  --text:#e8e0d0; --muted:#9090b0;
+  --accent:#7b68ee;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--deep);color:var(--text);font-family:'Noto Sans TC',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+#starfield{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) ease-in-out infinite alternate;opacity:0;}
+@keyframes twinkle{from{opacity:.1;transform:scale(.8)}to{opacity:.9;transform:scale(1.2)}}
+
+header{position:relative;z-index:1;text-align:center;padding:50px 20px 24px;}
+header h1{font-family:'Noto Serif TC',serif;font-size:clamp(1.7rem,5vw,2.8rem);font-weight:700;color:var(--gold);letter-spacing:.2em;text-shadow:0 0 30px rgba(201,168,76,.5);}
+header p{margin-top:8px;color:var(--muted);font-size:.85rem;letter-spacing:.12em;}
+
+.card{position:relative;z-index:1;max-width:760px;margin:0 auto 40px;padding:38px 34px;background:var(--panel);border:1px solid rgba(201,168,76,.25);border-radius:20px;box-shadow:0 8px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(201,168,76,.15);}
+
+.input-section h2{font-family:'Noto Serif TC',serif;color:var(--gold);font-size:1rem;margin-bottom:22px;text-align:center;letter-spacing:.15em;}
+.date-row{display:flex;gap:10px;align-items:flex-end;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
+.date-field{display:flex;flex-direction:column;align-items:center;gap:7px;}
+.date-field label{font-size:.75rem;color:var(--muted);letter-spacing:.1em;}
+.date-field input{background:var(--deep2);border:1px solid rgba(201,168,76,.3);border-radius:10px;color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:1.05rem;text-align:center;padding:12px 8px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.date-field input:focus{border-color:var(--gold);box-shadow:0 0 12px rgba(201,168,76,.25);}
+#inp-year{width:100px}#inp-month{width:72px}#inp-day{width:72px}
+.hint{text-align:center;font-size:.75rem;color:var(--muted);margin-bottom:22px;}
+.btn-calc{display:block;width:100%;max-width:260px;margin:0 auto;padding:15px;background:linear-gradient(135deg,#e0a020,var(--gold));border:none;border-radius:50px;color:var(--deep);font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;letter-spacing:.2em;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(201,168,76,.35);}
+.btn-calc:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,168,76,.5);}
+.error-msg{color:#ff7070;text-align:center;font-size:.85rem;margin-top:10px;min-height:18px;}
+
+.divider{border:none;border-top:1px solid rgba(201,168,76,.18);margin:26px 0;}
+
+#result-section{display:none;}
+
+.calc-process{background:var(--deep2);border-radius:12px;padding:15px 18px;margin-bottom:18px;font-size:.84rem;color:var(--muted);line-height:1.9;border-left:3px solid var(--gold);}
+.calc-process strong{color:var(--gold-light);}
+
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.sum-box{background:var(--deep2);border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:13px 8px;text-align:center;}
+.sum-box .sv{font-family:'Noto Serif TC',serif;font-size:1.4rem;color:var(--gold);font-weight:700;}
+.sum-box .sl{font-size:.7rem;color:var(--muted);margin-top:3px;}
+.sum-box .ss{font-size:.76rem;color:var(--accent);margin-top:2px;}
+
+/* 星盤橫向捲動區 */
+.star-scroll-wrap{overflow-x:auto;border-radius:14px;margin:18px 0;background:#000;padding:16px 12px;}
+.star-scroll-wrap::-webkit-scrollbar{height:6px;}
+.star-scroll-wrap::-webkit-scrollbar-track{background:#111;}
+.star-scroll-wrap::-webkit-scrollbar-thumb{background:#4A5568;border-radius:3px;}
+.stars-flex{display:flex;gap:24px;min-width:max-content;align-items:flex-start;}
+.star-block{display:flex;flex-direction:column;align-items:center;}
+.phase-label{color:#A0AEC0;font-family:'Fredoka',sans-serif;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;margin-top:10px;}
+
+.fixed-analysis{background:var(--panel2);border-radius:14px;padding:20px 22px;margin:16px 0;border:1px solid rgba(123,104,238,.2);}
+.fixed-analysis h3{font-family:'Noto Serif TC',serif;color:var(--gold);font-size:.95rem;margin-bottom:12px;letter-spacing:.1em;}
+.trait-list{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.trait-tag{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.25);border-radius:20px;padding:3px 13px;font-size:.78rem;color:var(--gold-light);}
+.fixed-analysis p{font-size:.9rem;line-height:1.95;color:#c0bcd8;}
+
+.ai-section{background:linear-gradient(135deg,rgba(123,104,238,.08),rgba(201,168,76,.06));border:1px solid rgba(123,104,238,.3);border-radius:14px;padding:20px 22px;margin:16px 0;}
+.ai-section h3{font-family:'Noto Serif TC',serif;color:var(--accent);font-size:.95rem;margin-bottom:12px;letter-spacing:.1em;display:flex;align-items:center;gap:8px;}
+.ai-section h3::before{content:'✦';color:var(--gold);}
+#ai-content{font-size:.9rem;line-height:2;color:#c0bcd8;}
+.ai-loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;}
+.dot-anim span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin:0 2px;animation:dotBounce 1.2s ease-in-out infinite;}
+.dot-anim span:nth-child(2){animation-delay:.2s}.dot-anim span:nth-child(3){animation-delay:.4s}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+
+.transform-section{margin-top:4px;}
+.transform-section h3{font-family:'Noto Serif TC',serif;color:var(--gold);font-size:.95rem;margin-bottom:12px;letter-spacing:.1em;text-align:center;}
+.transform-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.tc{background:var(--deep2);border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:14px;text-align:center;}
+.tc .tc-age{color:var(--gold);font-weight:700;font-size:1.05rem;}
+.tc .tc-type{color:var(--accent);font-size:.82rem;margin-top:3px;}
+.tc .tc-name{color:var(--muted);font-size:.75rem;margin-top:4px;}
+
+.btn-reset{display:block;margin:26px auto 0;padding:11px 34px;background:transparent;border:1px solid rgba(201,168,76,.4);border-radius:50px;color:var(--gold);font-family:'Noto Serif TC',serif;font-size:.88rem;letter-spacing:.1em;cursor:pointer;transition:background .2s;}
+.btn-reset:hover{background:rgba(201,168,76,.1);}
+
+footer{position:relative;z-index:1;text-align:center;padding:18px;color:rgba(144,144,176,.45);font-size:.72rem;letter-spacing:.1em;}
+
+@media(max-width:540px){
+  .card{padding:22px 14px;}
+  .summary-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+
+<header>
+  <h1>✦ 身體自覺五星術 ✦</h1>
+  <p>FIVE STAR ASTROLOGY · 輸入生日，揭示命運星盤</p>
+</header>
+
+<div class="card">
+  <div class="input-section" id="input-section">
+    <h2>✦ 請輸入您的西元生日 ✦</h2>
+    <div class="date-row">
+      <div class="date-field">
+        <label>年 YEAR</label>
+        <input type="number" id="inp-year" placeholder="1990" min="1900" max="2099">
+      </div>
+      <div class="date-field">
+        <label>月 MONTH</label>
+        <input type="number" id="inp-month" placeholder="10" min="1" max="12">
+      </div>
+      <div class="date-field">
+        <label>日 DAY</label>
+        <input type="number" id="inp-day" placeholder="20" min="1" max="31">
+      </div>
+    </div>
+    <p class="hint">例：1990年10月20日 → 輸入 1990 / 10 / 20</p>
+    <div class="error-msg" id="error-msg"></div>
+    <button class="btn-calc" onclick="calculate()">✦ 起卦排盤 ✦</button>
+  </div>
+
+  <div id="result-section">
+    <hr class="divider">
+    <div class="calc-process" id="calc-process"></div>
+    <div class="summary-row" id="summary-row"></div>
+
+    <div class="star-scroll-wrap">
+      <div class="stars-flex" id="stars-flex"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="fixed-analysis">
+      <h3>✦ 命型特質解析</h3>
+      <div class="trait-list" id="trait-list"></div>
+      <p id="fixed-desc"></p>
+    </div>
+
+    <div class="ai-section">
+      <h3>AI 深度個人解析</h3>
+      <div id="ai-content">
+        <div class="ai-loading">
+          <div class="dot-anim"><span></span><span></span><span></span></div>
+          <span>正在生成個人化解析…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="transform-section" id="transform-section" style="display:none">
+      <h3>✦ 命運轉型節點 ✦</h3>
+      <div class="transform-cards" id="transform-cards"></div>
+    </div>
+
+    <button class="btn-reset" onclick="resetForm()">← 重新計算</button>
+  </div>
+</div>
+
+<footer>身體自覺五星術 · 僅供娛樂參考 · Five Star Astrology</footer>
+
+<script>
+// ── 星空 ──
+(function(){
+  const sf=document.getElementById('starfield');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.5+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s;`;
+    sf.appendChild(s);
+  }
+})();
+
+// ── 命型資料 ──
+const TYPES = {
+  1:{name:'獨立先驅者',traits:['創新','獨立','領袖力','執行力','衝勁'],desc:'您是天生的先驅，具有強烈的個人主義色彩。擁有獨特的創造力與領導氣質，習慣開拓新局面，不喜歡受到束縛與限制。行動力強，能夠在逆境中快速找到出路，但有時也可能因過於自我中心而影響人際關係。成熟後，學會合作與傾聽，將是最重要的功課。'},
+  2:{name:'和諧守護者',traits:['敏感','直覺','協調','溫柔','體貼'],desc:'您天生具備細膩的感知力，擅長察覺他人情緒與需要。是天生的調和者，在人際關係中扮演著橋樑角色。重視和平與穩定，不喜歡衝突，有時為了維持和諧而犧牲自己的需求。學會設立健康的邊界，是這一生重要的成長課題。'},
+  3:{name:'創意表達者',traits:['創意','表達力','樂觀','社交','魅力'],desc:'您擁有令人羨慕的表達天賦與藝術感知力。熱愛生活中的美好事物，善於與人溝通交流，是聚會中的靈魂人物。樂觀天性能感染身邊的人，帶來歡笑與活力。但也容易分散注意力，需要學習專注與深耕。'},
+  4:{name:'穩固建設者',traits:['踏實','勤奮','可靠','系統性','耐心'],desc:'您是踏實可靠的建設者，凡事講求實際、注重細節，有著強烈的責任感。組織能力與執行力是最大的優勢，能夠將計劃一步一步付諸實現。重視安全感，喜歡按部就班，但有時可能因過於固執而錯過更靈活的機會。'},
+  5:{name:'自由探索者',traits:['自由','冒險','適應力','機智','多才'],desc:'您是充滿活力的探索者，天生對自由有著強烈的渴望。適應力強，能夠在各種環境中快速找到立足點。思維靈活，興趣廣泛，對新事物保持高度好奇心。然而，這也可能讓您難以專注於單一目標，學會承諾與堅持是重要功課。'},
+  6:{name:'責任奉獻者',traits:['責任感','關愛','美感','和諧','犧牲'],desc:'您是天生的守護者，深具責任感與同情心，總是將他人的需求放在自己之前。有著敏銳的美感與藝術天賦，渴望在生活中創造和諧與美好。然而，過度的自我犧牲可能讓您感到疲憊。學會愛自己、接受他人的幫助，是最重要的人生課題。'},
+  7:{name:'智慧探尋者',traits:['智慧','直覺','分析力','神秘','內省'],desc:'您是深邃的思想者，擁有超越常人的直覺與分析能力。對世界的本質充滿好奇，喜歡獨處與沉思，能夠看透事物表象背後的深層意義。內在世界豐富而複雜，但有時會因過於內向而與外界產生距離。'},
+  8:{name:'權力掌舵者',traits:['領導力','意志力','商業頭腦','果斷','魄力'],desc:'您是天生的領導者，具備強大的意志力與行動力。對權力、成功與物質有著強烈的渴望，能夠在競爭激烈的環境中脫穎而出。商業嗅覺敏銳，判斷力強，善於把握機會。學會寬容與授權，是成為真正偉大領袖的關鍵。'},
+  9:{name:'圓滿完成者',traits:['博愛','智慧','寬容','理想主義','靈性'],desc:'您是命運中的「圓」，代表著圓滿與完成。擁有宏大的世界觀與博愛的心胸，對人類與世界充滿關懷。天生具備靈性敏感度，能感受超越物質層面的能量。學會接受不完美，在理想與現實之間找到平衡，是重要的人生功課。'},
+  10:{name:'完美轉化者',traits:['完整','轉化','深度','圓融','靈性'],desc:'您擁有數字10的特殊能量，代表完整的循環與圓滿。是人群中罕見的類型，兼具1的獨立開創與0的無限可能。人生使命是將各種對立的能量整合為一，成為他人的引導者與轉化者。智慧來自深刻的人生歷練與靈性覺察。'}
+};
+
+// ════════════════════════════════════════
+// 核心計算邏輯（完全對應 Python 程式碼）
+// ════════════════════════════════════════
+
+// split_and_sum: 取完整 8 位 YYYYMMDD 所有數字加總；2000年後 +18
+function splitAndSum(bd8) {
+  let total = bd8.split('').reduce((a,c)=>a+parseInt(c),0);
+  if(bd8[0]==='2') total += 18;
+  return total;
+}
+
+// reduce_to_single_digit: 反覆縮減直到 ≤ 10
+function reduceToSingle(n) {
+  while(n > 10) n = String(n).split('').reduce((a,c)=>a+parseInt(c),0);
+  return n;
+}
+
+// get_next_type: 10 → 2，其他 +1
+function getNextType(t) { return t===10 ? 2 : t+1; }
+
+// count_10_components: 年(YY)、月(MM)、日(DD) 各自是10的倍數的個數
+function countTens(bd8) {
+  const yy=parseInt(bd8.slice(2,4)), mm=parseInt(bd8.slice(4,6)), dd=parseInt(bd8.slice(6,8));
+  return [yy,mm,dd].filter(v=>v%10===0).length;
+}
+
+// sum_mmdd_digits: 只取 MMDD 加總縮減至 ≤ 10
+function calcPersonality(bd8) {
+  let s = bd8.slice(4).split('').reduce((a,c)=>a+parseInt(c),0);
+  while(s>10) s=String(s).split('').reduce((a,c)=>a+parseInt(c),0);
+  return s;
+}
+
+// analyze_date_code + modify_code: 統計 YYMMDD 各數字(1-10)出現次數
+function calcDigitCount(bd8) {
+  const yy=bd8.slice(2,4), mm=bd8.slice(4,6), dd=bd8.slice(6,8);
+  const str6=yy+mm+dd;
+  const cnt={};
+  for(let i=1;i<=10;i++) cnt[i]=0;
+  // 統計每個字符（0不算，因為dict只初始化1~10）
+  str6.split('').forEach(c=>{ const n=parseInt(c); if(n>=1&&n<=9) cnt[n]++; });
+  // 10 的個數
+  const tenCnt=[parseInt(yy),parseInt(mm),parseInt(dd)].filter(v=>v%10===0).length;
+  cnt[10]=tenCnt;
+  // modify_code: 若某位恰好是10（不是倍數，是等於10），扣除 cnt[1]
+  const exactTen=[parseInt(yy),parseInt(mm),parseInt(dd)].filter(v=>v===10).length;
+  cnt[1]=Math.max(0, cnt[1]-exactTen);
+  return cnt;
+}
+
+// ════════════════════════════════════════
+// 主計算入口
+// ════════════════════════════════════════
+let G = null; // 全局結果
+
+function calculate() {
+  const year =parseInt(document.getElementById('inp-year').value);
+  const month=parseInt(document.getElementById('inp-month').value);
+  const day  =parseInt(document.getElementById('inp-day').value);
+  const err  =document.getElementById('error-msg');
+
+  if(!year||!month||!day||year<1900||year>2099||month<1||month>12||day<1||day>31){
+    err.textContent='請輸入有效的西元生日'; return;
+  }
+  err.textContent='';
+
+  const bd8=String(year).padStart(4,'0')+String(month).padStart(2,'0')+String(day).padStart(2,'0');
+  const total   = splitAndSum(bd8);
+  const type    = reduceToSingle(total);
+  const tenCount= countTens(bd8);
+  const pers    = calcPersonality(bd8);
+  const digitCnt= calcDigitCount(bd8);
+
+  // 星型類型變化鏈
+  const chain=[]; let cur=type;
+  for(let i=0;i<tenCount;i++){ cur=getNextType(cur); chain.push(cur); }
+
+  // 轉變年齡
+  const transAges=Array.from({length:tenCount},(_,i)=>total+10*(i+1));
+
+  G={ bd8,year,month,day,total,type,tenCount,pers,digitCnt,chain,transAges };
+
+  // ── 計算過程說明 ──
+  const is2k=bd8[0]==='2';
+  const baseSum=bd8.split('').reduce((a,c)=>a+parseInt(c),0);
+  const digitSteps=bd8.split('').join('+');
+  let procHtml=`<strong>生日所有數字：</strong>${digitSteps} = ${baseSum}`;
+  if(is2k) procHtml+=` + 18（2000年後）= ${total}`;
+  // 縮減步驟
+  let tmp=total; const steps=[];
+  while(tmp>10){const r=String(tmp).split('').reduce((a,c)=>a+parseInt(c),0);steps.push(`${tmp}→${r}`);tmp=r;}
+  if(steps.length) procHtml+=`<br><strong>縮減步驟：</strong>${steps.join('、')}`;
+  procHtml+=`<br><strong>主命型：Type ${type}</strong>　<strong>身體自覺型：${pers}</strong>　<strong>轉換次數：${tenCount}</strong>`;
+  document.getElementById('calc-process').innerHTML=procHtml;
+
+  // ── Summary ──
+  const chainStr=chain.length>0?` → ${chain.join(' → ')}`:'';
+  document.getElementById('summary-row').innerHTML=`
+    <div class="sum-box"><div class="sv">Type ${type}</div><div class="sl">主命型</div><div class="ss">${TYPES[type].name}</div></div>
+    <div class="sum-box"><div class="sv">${pers}</div><div class="sl">身體自覺型</div><div class="ss">Personality</div></div>
+    <div class="sum-box"><div class="sv">${total}</div><div class="sl">成熟年齡</div><div class="ss">原始加總</div></div>
+    <div class="sum-box"><div class="sv">${tenCount}</div><div class="sl">轉換次數</div><div class="ss">轉型${chainStr}</div></div>
+  `;
+
+  // ── 星盤 ──
+  renderStars();
+
+  // ── 固定解析 ──
+  const td=TYPES[type];
+  document.getElementById('trait-list').innerHTML=td.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('');
+  document.getElementById('fixed-desc').textContent=td.desc;
+
+  // ── 轉型節點 ──
+  if(tenCount>0){
+    document.getElementById('transform-section').style.display='block';
+    document.getElementById('transform-cards').innerHTML=chain.map((ct,i)=>`
+      <div class="tc">
+        <div class="tc-age">${transAges[i]} 歲</div>
+        <div class="tc-type">Type ${i===0?type:chain[i-1]} → ${ct}</div>
+        <div class="tc-name">${TYPES[ct].name}</div>
+      </div>`).join('');
+  } else {
+    document.getElementById('transform-section').style.display='none';
+  }
+
+  document.getElementById('input-section').style.display='none';
+  document.getElementById('result-section').style.display='block';
+  document.querySelector('.card').scrollIntoView({behavior:'smooth',block:'start'});
+
+  // ── AI 解析 ──
+  document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><div class="dot-anim"><span></span><span></span><span></span></div><span>正在生成個人化深度解析…</span></div>`;
+  fetchAI();
+}
+
+// ════════════════════════════════════════
+// 星盤繪製（完全還原 Python generate_stars_html 邏輯）
+// ════════════════════════════════════════
+function renderStars() {
+  const flex=document.getElementById('stars-flex');
+  flex.innerHTML='';
+
+  // 對應 Python 的參數
+  const SVG=420; // 縮小版（原560），保持比例
+  const scale=SVG/560;
+  const CX=SVG/2, CY=SVG/2+5*scale;
+  const R_OUTER=150*scale, R_INNER=70*scale;
+  const OFF_OUTER=40*scale, OFF_INNER=35*scale;
+
+  const numKeys=[1,2,3,4,5,6,7,8,9,10];
+  // numbers_with_counts = [(str(i), int(digit_count[str(i)])) for i in range(1, 11)]
+  const numWithCnt=numKeys.map(i=>({num:i, cnt:G.digitCnt[i]||0}));
+
+  const phases=G.tenCount+1;
+
+  for(let phase=0;phase<phases;phase++){
+    const currType=phase===0?G.type:G.chain[phase-1];
+
+    // 計算10個頂點（對應 Python 的 points 陣列）
+    const pts=[];
+    for(let i=0;i<5;i++){
+      const aouter=Math.PI/180*(90+i*72);
+      const ainner=Math.PI/180*(90+i*72+36);
+      pts.push({x:CX+R_OUTER*Math.cos(aouter), y:CY-R_OUTER*Math.sin(aouter), t:'outer'});
+      pts.push({x:CX+R_INNER*Math.cos(ainner), y:CY-R_INNER*Math.sin(ainner), t:'inner'});
+    }
+
+    // 建立 canvas
+    const block=document.createElement('div');
+    block.className='star-block';
+
+    const canvas=document.createElement('canvas');
+    canvas.width=SVG; canvas.height=SVG;
+    canvas.style.width=SVG+'px'; canvas.style.height=SVG+'px';
+    block.appendChild(canvas);
+
+    const lbl=document.createElement('div');
+    lbl.className='phase-label';
+    lbl.textContent=`Phase ${phase+1}`;
+    block.appendChild(lbl);
+    flex.appendChild(block);
+
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#000000';
+    ctx.fillRect(0,0,SVG,SVG);
+
+    // ── 五芒星線條 ──
+    // 連接外角: outer0→outer2→outer4→outer1→outer3→outer0
+    // Python 沒有額外畫線，星星是用圖片；這裡我們畫線段代替
+    const outerPts=[0,4,8,2,6]; // pts 陣列中 outer 點的 idx（步進2: 0,2,4,6,8）
+    // 實際 outer idx: 0,2,4,6,8
+    const outerIdxs=[0,2,4,6,8];
+    ctx.beginPath();
+    // 五芒星：每隔一個外角連線 0→4→8→2→6→0
+    const starSeq=[0,4,8,2,6];
+    starSeq.forEach((pi,i)=>{
+      if(i===0)ctx.moveTo(pts[pi].x,pts[pi].y);
+      else ctx.lineTo(pts[pi].x,pts[pi].y);
+    });
+    ctx.closePath();
+    ctx.fillStyle='rgba(160,130,50,0.08)';
+    ctx.fill();
+    ctx.strokeStyle='rgba(201,168,76,0.6)';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    // 內圈輪廓（連接 inner 點）
+    ctx.beginPath();
+    [1,3,5,7,9].forEach((pi,i)=>{
+      if(i===0)ctx.moveTo(pts[pi].x,pts[pi].y);
+      else ctx.lineTo(pts[pi].x,pts[pi].y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle='rgba(201,168,76,0.15)';
+    ctx.lineWidth=0.8;
+    ctx.stroke();
+
+    // ── 數字標籤（完全對應 Python 邏輯）──
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+
+    pts.forEach((pt,idx)=>{
+      // 靜態：該頂點固定數字 idx+1 的出現次數
+      const {num:staticNum, cnt:staticCnt}=numWithCnt[idx];
+
+      // 動態：shift_idx = (idx - 1 + current_t) % 10
+      const shiftIdx=(idx-1+currType+10)%10;
+      const {num:dynNum, cnt:dynCnt}=numWithCnt[shiftIdx];
+
+      // 文字位置：沿頂點與中心的連線，向外延伸 offset
+      const angle=Math.atan2(pt.y-CY, pt.x-CX);
+      const off=pt.t==='outer'?OFF_OUTER:OFF_INNER;
+      const bx=pt.x+off*Math.cos(angle);
+      const by=pt.y+off*Math.sin(angle);
+
+      // 動態數字（紅色，上方）
+      if(dynCnt>0){
+        ctx.fillStyle='#FF6B6B';
+        ctx.font=`600 ${Math.round(13*scale)}px 'Fredoka', sans-serif`;
+        const dynTxt='('+Array(dynCnt).fill(dynNum).join(',')+')'
+        ctx.fillText(dynTxt, bx, by-10*scale);
+      }
+      // 靜態數字（黃色，下方）
+      if(staticCnt>0){
+        ctx.fillStyle='#F9E596';
+        ctx.font=`500 ${Math.round(14*scale)}px 'Fredoka', sans-serif`;
+        const staTxt=Array(staticCnt).fill(staticNum).join(',');
+        ctx.fillText(staTxt, bx, by+10*scale);
+      }
+    });
+
+    // ── 中心圓 ──
+    ctx.beginPath();
+    ctx.arc(CX,CY,20*scale,0,Math.PI*2);
+    ctx.fillStyle='#000000';
+    ctx.fill();
+    ctx.strokeStyle='#E2E8F0';
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    ctx.fillStyle='#E2E8F0';
+    ctx.font=`600 ${Math.round(12*scale)}px 'Fredoka', sans-serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(`T ${currType}`,CX,CY);
+
+    // ── 微光暈圈 ──
+    const grad=ctx.createRadialGradient(CX,CY,R_INNER*1.2,CX,CY,R_OUTER*1.1);
+    grad.addColorStop(0,'rgba(201,168,76,0)');
+    grad.addColorStop(1,'rgba(201,168,76,0.05)');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,SVG,SVG);
+  }
+}
+
+// ════════════════════════════════════════
+// AI 解析
+// ════════════════════════════════════════
+async function fetchAI() {
+  const chainStr=G.chain.length>0
+    ?G.chain.map((t,i)=>`第${i+1}次轉型於 ${G.transAges[i]} 歲，轉為 Type ${t}（${TYPES[t].name}）`).join('；')
+    :'無轉型節點';
+
+  const prompt=`你是一位精通身體自覺五星術（Pentanology）的命理師，請用繁體中文，以溫暖、洞察、詩意的風格，為以下命盤撰寫個人化深度解析。
+
+生日：${G.year}年${G.month}月${G.day}日
+主命型：Type ${G.type}（${TYPES[G.type].name}）
+身體自覺型(Personality)：${G.pers}
+成熟年齡：${G.total} 歲
+轉換次數：${G.tenCount} 次
+${chainStr}
+
+請從以下面向深度解析（總字數約 400 字）：
+1. Type ${G.type} 的核心人格與天賦使命
+2. 身體自覺型 ${G.pers} 對身心健康與直覺模式的影響
+3. 成熟年齡 ${G.total} 歲後的蛻變方向
+${G.tenCount>0?`4. 轉型為生命帶來的演化意義`:''}
+5. 給當事人的一句命運箴言
+
+風格要求：深邃而溫暖，兼具玄學氣息與現代心理洞察，以流暢段落呈現，勿使用條列式。`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await resp.json();
+    const text=data.content?.map(b=>b.text||'').join('')||'解析生成失敗，請稍後再試。';
+    const fmt=text.split('\n').filter(l=>l.trim()).map(l=>`<p style="margin-bottom:12px">${l}</p>`).join('');
+    document.getElementById('ai-content').innerHTML=fmt;
+  }catch(e){
+    document.getElementById('ai-content').innerHTML=`<p style="color:#9090b0">AI 解析暫時無法使用（需網路連線）。</p>`;
+  }
+}
+
+function resetForm(){
+  document.getElementById('result-section').style.display='none';
+  document.getElementById('input-section').style.display='block';
+  document.getElementById('transform-section').style.display='none';
+  document.querySelector('.card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter')calculate();});
+</script>
+</body>
+</html>
